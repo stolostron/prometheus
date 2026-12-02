@@ -48,6 +48,8 @@ jobs:
 
   test_go_386:
     name: Go tests for 32-bit x86
+    # Downstream CI targets 64-bit platforms.
+    if: ${{ false }}
     runs-on: ubuntu-latest
     container:
       image: quay.io/prometheus/golang-builder:1.26-base
