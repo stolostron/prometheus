@@ -3,31 +3,46 @@
 
 FROM registry.redhat.io/openshift/golang-builder:golang-builder-v1.26-rhel9 AS builder
 
+WORKDIR /workspace
+
+# Source is imported via the openshift-prometheus submodule, which tracks
+# https://github.com/openshift/prometheus. Bump the submodule reference rather
+# than editing the source here.
+COPY openshift-prometheus/ .
+
+RUN set -e; \
+    GOWORK=off go mod edit -json | sed -n 's/^[[:space:]]*"Path": "\(.*\)",/\1/p' > /tmp/required; \
+    awk 'NR==FNR{req[$0]=1;next} /^# /{p=$2; v=$3} /^# / && !(p in req) && v ~ /^v/{print p}' \
+        /tmp/required vendor/modules.txt > /tmp/extra; \
+    awk 'NR==FNR{skip[$0]=1;next} /^# /{p=$2; s=(p in skip)} !s{print}' \
+        /tmp/extra vendor/modules.txt > /tmp/modules.txt; \
+    mv /tmp/modules.txt vendor/modules.txt; \
+    while read -r p; do [ -n "$p" ] && rm -rf "vendor/$p"; done < /tmp/extra
+
+ENV GOFLAGS=""
+
+
 ENV GOWORK=off
 
-WORKDIR /workspace
-COPY . .
-
-RUN cd promu && CGO_ENABLED=1 GOEXPERIMENT=strictfipsruntime go build -mod=readonly -o /cachi2/output/deps/gomod/bin/promu
-
-WORKDIR /workspace
-# adding the cgo flag here to not break the architecture CI builds
-RUN go mod vendor && \
-  export PREBUILT_ASSETS_STATIC_DIR=web/ui && \
-  CGO_ENABLED=1 GOEXPERIMENT=strictfipsruntime /cachi2/output/deps/gomod/bin/promu build -v --cgo --prefix ./
+RUN CGO_ENABLED=1 GOEXPERIMENT=strictfipsruntime go build -mod=vendor \
+      -tags 'netgo,builtinassets,remove_all_sd,enable_kubernetes_sd' \
+      -ldflags "-s -X github.com/prometheus/common/version.Version=$(cat VERSION)" \
+      -o prometheus ./cmd/prometheus && \
+    CGO_ENABLED=1 GOEXPERIMENT=strictfipsruntime go build -mod=vendor \
+      -tags 'netgo,builtinassets,remove_all_sd,enable_kubernetes_sd' \
+      -ldflags "-s -X github.com/prometheus/common/version.Version=$(cat VERSION)" \
+      -o promtool ./cmd/promtool
 
 FROM registry.redhat.io/ubi9/ubi-minimal-pqc:latest
 
-COPY --from=builder /workspace/prometheus        /bin/prometheus
-COPY --from=builder /workspace/promtool          /bin/promtool
-COPY documentation/examples/prometheus.yml  /etc/prometheus/prometheus.yml
+COPY --from=builder /workspace/prometheus /bin/prometheus
+COPY --from=builder /workspace/promtool /bin/promtool
+COPY --from=builder /workspace/documentation/examples/prometheus.yml /etc/prometheus/prometheus.yml
+COPY LICENSE /LICENSE
+COPY --from=builder /workspace/NOTICE /NOTICE
 
-COPY LICENSE                                /LICENSE
-COPY NOTICE                                 /NOTICE
-
-RUN ln -s /usr/share/prometheus/console_libraries /usr/share/prometheus/consoles/ /etc/prometheus/
-RUN mkdir -p /prometheus && \
-    chown -R nobody:nobody etc/prometheus /prometheus
+RUN ln -s /usr/share/prometheus/console_libraries /usr/share/prometheus/consoles/ /etc/prometheus/ && \
+    mkdir -p /prometheus && chown -R nobody:nobody /etc/prometheus /prometheus
 
 USER       1001
 EXPOSE     9090

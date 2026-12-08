@@ -1,3 +1,4 @@
-[submodule "promu"]
-	path = promu
-	url = https://github.com/prometheus/promu
+[submodule "openshift-prometheus"]
+	path = openshift-prometheus
+	url = https://github.com/openshift/prometheus.git
+	branch = release-5.1
