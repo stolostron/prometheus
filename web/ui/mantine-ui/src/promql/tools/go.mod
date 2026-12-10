@@ -1,9 +1,9 @@
 module github.com/prometheus/prometheus/web/ui/mantine-ui/src/promql/tools
 
-go 1.25.0
+go 1.26.0
 
 require (
-	github.com/grafana/regexp v0.0.0-20240518133315-a468a5bfb3bc
+	github.com/grafana/regexp v0.0.0-20261125153703-2a302228d4e4
 	github.com/prometheus/prometheus v0.54.1
 	github.com/russross/blackfriday/v2 v2.1.0
 )
