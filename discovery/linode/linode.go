@@ -24,7 +24,7 @@ import (
 	"time"
 
 	"github.com/go-kit/log"
-	"github.com/linode/linodego"
+	"github.com/linode/linodego/v3"
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/prometheus/common/config"
 	"github.com/prometheus/common/model"
