@@ -159,7 +159,7 @@ jobs:
           args: --verbose --timeout=15m
           # Make sure to sync this with Makefile.common and scripts/golangci-lint.yml.
           # v2.4.0 is the first release that can typecheck Go 1.25.
-          version: v2.4.0
+          version: v2.16.0
   # Disabled: CIFuzz uses google/oss-fuzz@master which has moved to the new
   # util/fuzzing/ layout incompatible with the old promql/fuzz.go targets on
   # this branch. See https://github.com/prometheus/prometheus/issues/17941
