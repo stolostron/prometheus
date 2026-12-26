@@ -1,6 +1,6 @@
 module github.com/prometheus/prometheus
 
-go 1.25.0
+go 1.26.0
 
 require (
 	github.com/Azure/azure-sdk-for-go/sdk/azcore v1.11.1
@@ -78,7 +78,7 @@ require (
 	golang.org/x/oauth2 v0.19.0
 	golang.org/x/sync v0.20.0
 	golang.org/x/sys v0.45.0
-	golang.org/x/time v0.5.0
+	golang.org/x/time v0.16.0
 	golang.org/x/tools v0.44.0
 	google.golang.org/api v0.174.0
 	google.golang.org/genproto/googleapis/api v0.0.0-20240415180920-8c6c420018be
