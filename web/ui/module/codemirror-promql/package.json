@@ -43,7 +43,7 @@
     "@lezer/lr": "^1.4.2",
     "eslint-plugin-prettier": "^5.2.6",
     "isomorphic-fetch": "^3.0.0",
-    "nock": "^14.0.4"
+    "nock": "^15.0.0"
   },
   "peerDependencies": {
     "@codemirror/autocomplete": "^6.4.0",
