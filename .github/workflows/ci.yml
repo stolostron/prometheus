@@ -198,7 +198,7 @@ jobs:
         uses: actions/setup-go@0aaccfd150d50ccaeb58ebd88d36e91967a5f35b # v5.4.0
         with:
           cache: false
-          go-version: 1.26.x
+          go-version: 1.27.x
       - name: Run goyacc and check for diff
         run: make install-goyacc check-generated-parser
   # Disabled: golangci-lint v2.1.5 was built with Go 1.24, which is lower than
